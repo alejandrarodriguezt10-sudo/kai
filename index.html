@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduApp Guardian: Aplicaciones Educativas</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap');
+
+        :root {
+            /* Colores Base Dorado */
+            --bg-dark: #121212; /* Negro muy oscuro */
+            --bg-container: #1E1E1E; /* Gris oscuro */
+            --color-gold-dark: #B8860B; /* Dorado oscuro */
+            --color-gold-light: #FFD700; /* Dorado brillante */
+            
+            /* Colores Funcionales (conservando Verde y Rojo) */
+            --color-text: #F0F0F0; /* Blanco suave */
+            --color-green: #3CB371; /* Verde (Éxito) */
+            --color-red: #DC143C; /* Rojo (Error) */
+            --color-purple: #8E44AD; /* Para elementos específicos, como el avatar */
+
+            /* Degradados y Efectos */
+            --gradient-main: linear-gradient(135deg, var(--bg-container) 0%, #080808 100%);
+            --gradient-button: linear-gradient(45deg, var(--color-gold-dark), #DAA520); /* Tonos de dorado */
+            --glow-gold: 0 0 15px rgba(255, 215, 0, 0.7); /* Glow Dorado */
+            --glow-green: 0 0 15px rgba(60, 179, 113, 0.7);
+            --glow-red: 0 0 15px rgba(220, 20, 60, 0.7);
+            
+            --font-display: 'Orbitron', sans-serif; 
+            --font-mono: 'Share Tech Mono', monospace; 
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--color-text);
+            font-family: var(--font-mono);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            background-image: radial-gradient(circle at center, rgba(184, 134, 11, 0.2) 0%, transparent 70%); /* Rayos dorados */
+        }
+
+        #game-container {
+            text-align: center;
+            border: 2px solid var(--color-gold-light);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--glow-gold);
+            background: var(--gradient-main);
+            width: 90%;
+            max-width: 1000px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #game-container::before { 
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.03) 1px, transparent 1px, transparent 2px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            color: var(--color-gold-light);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        #game-container > p {
+            font-size: 1.1em;
+            color: var(--color-text);
+            margin-bottom: 25px;
+        }
+
+        #menu-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            border-bottom: 1px dashed rgba(255, 215, 0, 0.5);
+            padding-bottom: 15px;
+        }
+
+        #menu-selector button {
+            background: var(--gradient-button);
+            color: var(--bg-dark);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: var(--font-display);
+            font-size: 1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+        }
+
+        #menu-selector button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: var(--glow-gold);
+        }
+
+        #menu-selector button.active {
+            background: var(--color-green);
+            color: white;
+            transform: scale(1.08);
+            box-shadow: var(--glow-green);
+            border: 2px solid var(--color-gold-light);
+        }
+
+        .game-section {
+            padding: 30px;
+            border: 1px solid var(--color-gold-dark);
+            border-radius: 10px;
+            margin-top: 20px;
+            min-height: 400px;
+            text-align: left;
+            background-color: rgba(30, 30, 30, 0.4); /* Gris oscuro semitransparente */
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.3), var(--glow-gold);
+            position: relative;
+            z-index: 2;
+        }
+
+        .game-section h2 {
+            font-family: var(--font-display);
+            color: var(--color-gold-light);
+            margin-bottom: 15px;
+            text-align: center;
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+            font-size: 1.8em;
+        }
+        .game-section > p {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.05em;
+            color: var(--color-text);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+        
+        /* --- General Feedback/Buttons --- */
+        .feedback-message {
+            margin-top: 20px;
+            font-size: 1.2em;
+            text-align: center;
+            font-family: var(--font-display);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .feedback-message.success { color: var(--color-green); text-shadow: var(--glow-green); }
+        .feedback-message.error { color: var(--color-red); text-shadow: var(--glow-red); }
+        .feedback-message.info { color: var(--color-gold-light); text-shadow: var(--glow-gold); }
+
+        .game-button {
+            padding: 12px 25px;
+            margin: 10px 10px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: var(--font-display);
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            box-shadow: 0 0 8px rgba(0,0,0,0.5);
+            background: var(--gradient-button);
+            color: var(--bg-dark);
+        }
+        .game-button:hover {
+            transform: scale(1.02);
+            box-shadow: var(--glow-gold);
+        }
+        .game-button.restart {
+            background: linear-gradient(45deg, var(--color-red), #ff668a);
+            box-shadow: var(--glow-red);
+            color: white;
+        }
+        .game-button.restart:hover {
+             box-shadow: var(--glow-red), 0 0 20px var(--color-red);
+        }
+
+        /* --- Estilos de Actividades --- */
+        .question-display {
+            background-color: #0A0A0A; 
+            padding: 20px;
+            border: 1px solid var(--color-gold-light);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            min-height: 120px;
+        }
+        .question-text {
+            font-size: 1.2em;
+            line-height: 1.6;
+            color: var(--color-text);
+            margin-bottom: 15px;
+        }
+        .question-prompt {
+            color: var(--color-gold-light);
+            font-weight: bold;
+            font-family: var(--font-display);
+            margin-bottom: 10px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .options-container button {
+            flex-grow: 1;
+            min-width: 40%;
+            max-width: 45%;
+            padding: 12px;
+            font-family: var(--font-mono);
+            font-size: 1.0em;
+            border: 1px solid var(--color-gold-dark);
+            background-color: var(--bg-container);
+            color: var(--color-text);
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .options-container button:hover {
+            background-color: var(--color-gold-dark);
+            color: var(--bg-dark);
+        }
+        .options-container button.correct-feedback {
+            background-color: var(--color-green);
+            border-color: var(--color-green);
+            box-shadow: var(--glow-green);
+            color: white;
+            pointer-events: none;
+        }
+        .options-container button.incorrect-feedback {
+            background-color: var(--color-red);
+            border-color: var(--color-red);
+            color: white;
+            pointer-events: none;
+        }
+        .options-container button.disabled-option {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* --- Mini-juego: Kahoot Simulado --- */
+        #kahoot-display {
+            background-color: #0A0A0A; 
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--color-gold-light);
+        }
+        #kahoot-timer {
+            font-size: 2em;
+            color: var(--color-gold-light);
+            font-family: var(--font-display);
+            margin-bottom: 15px;
+            text-shadow: var(--glow-gold);
+        }
+        #kahoot-question {
+            font-size: 1.3em;
+            color: var(--color-text);
+            margin-bottom: 20px;
+        }
+        .kahoot-option {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            font-family: var(--font-display);
+            background-color: var(--bg-container);
+            color: var(--color-text);
+            border: 2px solid var(--color-gold-dark);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .kahoot-option:hover {
+            background-color: var(--color-gold-dark);
+            color: var(--bg-dark);
+            transform: scale(1.01);
+        }
+        .kahoot-option.selected {
+            border-color: var(--color-gold-light);
+            box-shadow: var(--glow-gold);
+        }
+        #kahoot-submit-btn {
+            background: var(--color-green);
+            color: white;
+            margin-top: 15px;
+            box-shadow: var(--glow-green);
+        }
+
+        /* --- Batalla de Apps --- */
+        #app-battle-description {
+            background-color: #0A0A0A;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--color-gold-light);
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        #app-battle-text {
+            font-size: 1.3em;
+            color: var(--color-text);
+            font-family: var(--font-mono);
+            margin-bottom: 15px;
+        }
+        #app-battle-timer {
+            font-size: 1.8em;
+            color: var(--color-red);
+            font-family: var(--font-display);
+        }
+        #app-battle-options button {
+            background-color: var(--bg-container);
+            color: var(--color-text);
+            border: 1px solid var(--color-gold-dark);
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        #app-battle-options button:hover {
+            background-color: var(--color-gold-dark);
+            color: var(--bg-dark);
+        }
+        #app-battle-options button.selected {
+            background-color: var(--color-gold-light);
+            color: var(--bg-dark);
+            font-weight: bold;
+        }
+
+
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <h1>EDUAPP GUARDIAN: NAVEGANDO APPS EDUCATIVAS</h1>
+    <p>🚀 Domina las herramientas digitales para potenciar tu aprendizaje y productividad.</p>
+    
+    <div id="menu-selector">
+        <button id="btn-productividad" class="active" onclick="showGame('productividad')">1. RETO PRODUCTIVIDAD</button>
+        <button id="btn-minijuego" onclick="showGame('minijuego')">2. MINI-JUEGO</button>
+        <button id="btn-batalla" onclick="showGame('batalla')">3. BATALLA DE APPS</button>
+    </div>
+
+    <div id="productividad-section" class="game-section">
+        <h2>Reto de Productividad: ¿Qué App Usar?</h2>
+        <p>Lee el escenario y selecciona la aplicación educativa más adecuada para la tarea.</p>
+
+        <div class="question-display">
+            <div class="question-prompt" id="productividad-prompt">Cargando escenario...</div>
+            <div class="question-text" id="productividad-scenario"></div>
+        </div>
+
+        <div class="options-container" id="productividad-options">
+            </div>
+        
+        <div id="productividad-feedback" class="feedback-message"></div>
+        <div style="text-align: center;">
+             <button id="productividad-next-btn" class="game-button hidden" onclick="loadNextProductividadScenario()">SIGUIENTE RETO ➡️</button>
+             <button id="productividad-start-btn" class="game-button restart" onclick="initProductividadGame()">REINICIAR JUEGO</button>
+        </div>
+    </div>
+
+    <div id="minijuego-section" class="game-section hidden">
+        <h2>Mini-juego: Desafío de Kahoot!</h2>
+        <p>Responde correctamente antes de que el tiempo se agote para ganar puntos. ¡Piensa rápido!</p>
+        
+        <div id="kahoot-display">
+            <div id="kahoot-timer">Tiempo: 15s</div>
+            <div id="kahoot-question">Cargando pregunta...</div>
+            <div id="kahoot-options-container">
+                </div>
+            <button id="kahoot-submit-btn" class="game-button hidden">RESPONDER</button>
+        </div>
+        
+        <div id="minijuego-feedback" class="feedback-message"></div>
+        <div style="text-align: center;">
+            <button id="minijuego-next-btn" class="game-button hidden" onclick="loadNextKahootQuestion()">SIGUIENTE PREGUNTA ➡️</button>
+            <button id="minijuego-start-btn" class="game-button" onclick="initKahootGame()">INICIAR MINI-JUEGO</button>
+        </div>
+    </div>
+
+    <div id="batalla-section" class="game-section hidden">
+        <h2>Batalla de Apps: ¿Qué App Es?</h2>
+        <p>Lee la descripción y adivina de qué aplicación educativa estamos hablando. ¡A toda velocidad!</p>
+
+        <div id="app-battle-description">
+            <div id="app-battle-text"></div>
+            <div id="app-battle-timer"></div>
+        </div>
+
+        <div class="options-container" id="app-battle-options">
+           
+</div>
+
+        <div id="batalla-feedback" class="feedback-message"></div>
+        <div style="text-align: center;">
+            <button id="batalla-next-btn" class="game-button hidden" onclick="loadNextAppBattle()">SIGUIENTE APP ➡️</button>
+            <button id="batalla-start-btn" class="game-button restart" onclick="initAppBattleGame()">INICIAR BATALLA</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Configuración Global ---
+    const GAMES = ['productividad', 'minijuego', 'batalla'];
+    const ROOT_STYLES = getComputedStyle(document.documentElement);
+    // Variables CSS para usar en JS
+    const VAR_COLOR_GOLD_LIGHT = ROOT_STYLES.getPropertyValue('--color-gold-light').trim();
+    const VAR_COLOR_RED = ROOT_STYLES.getPropertyValue('--color-red').trim();
+
+    function setFeedback(element, message, type) {
+        element.textContent = message;
+        element.className = 'feedback-message';
+        element.classList.add(type);
+    }
+    
+    function showGame(game) {
+        GAMES.forEach(g => {
+            document.getElementById(`${g}-section`).classList.add('hidden');
+            document.getElementById(`btn-${g}`).classList.remove('active');
+        });
+        document.getElementById(`${game}-section`).classList.remove('hidden');
+        document.getElementById(`btn-${game}`).classList.add('active'); 
+
+        // Re-inicializar solo el juego que se va a mostrar
+        if (game === 'productividad') initProductividadGame();
+        if (game === 'minijuego') initKahootGame();
+        if (game === 'batalla') initAppBattleGame();
+    }
+    
+    // --- 1. RETO DE PRODUCTIVIDAD (Sin cambios importantes en lógica) ---
+
+    const PRODUCTIVIDAD_SCENARIOS = [
+        {
+            scenario: "Necesitas organizar tus ideas para un proyecto complejo, visualizando las relaciones entre conceptos.",
+            options: ["Google Docs", "Canva Edu", "MindMeister", "Kahoot!"],
+            correct: "MindMeister",
+            reason: "✅ ¡Correcto! MindMeister (o cualquier app de mapas conceptuales) es ideal para organizar ideas visualmente."
+        },
+        {
+            scenario: "Debes crear una presentación interactiva y atractiva para tu clase de historia, con imágenes y animaciones.",
+            options: ["Google Sheets", "Canva Edu", "Quizlet", "Evernote"],
+            correct: "Canva Edu",
+            reason: "✅ ¡Correcto! Canva Edu ofrece plantillas y herramientas de diseño para presentaciones visualmente impactantes."
+        },
+        {
+            scenario: "Quieres crear un cuestionario divertido y gamificado para repasar los temas de ciencias con tus compañeros.",
+            options: ["Google Docs", "Kahoot!", "Trello", "Slack"],
+            correct: "Kahoot!",
+            reason: "✅ ¡Correcto! Kahoot! está diseñado para crear juegos de preguntas interactivos y atractivos."
+        },
+        {
+            scenario: "Necesitas colaborar en tiempo real con un grupo en la redacción de un informe, con control de versiones.",
+            options: ["Google Docs", "Miro", "Padlet", "Duolingo"],
+            correct: "Google Docs",
+            reason: "✅ ¡Correcto! Google Docs permite la colaboración en tiempo real y el seguimiento de cambios, ideal para informes grupales."
+        }
+    ];
+
+    let productividadScenariosShuffled;
+    let currentProductividadIndex = 0;
+    let productividadScore = 0;
+
+    const productividadPrompt = document.getElementById('productividad-prompt');
+    const productividadScenario = document.getElementById('productividad-scenario');
+    const productividadOptions = document.getElementById('productividad-options');
+    const productividadFeedback = document.getElementById('productividad-feedback');
+    const productividadNextBtn = document.getElementById('productividad-next-btn');
+    const productividadStartBtn = document.getElementById('productividad-start-btn');
+
+    function initProductividadGame() {
+        productividadScenariosShuffled = PRODUCTIVIDAD_SCENARIOS.sort(() => Math.random() - 0.5);
+        currentProductividadIndex = 0;
+        productividadScore = 0;
+        productividadStartBtn.classList.add('hidden');
+        loadNextProductividadScenario();
+    }
+
+    function loadNextProductividadScenario() {
+        productividadOptions.innerHTML = ''; 
+        productividadNextBtn.classList.add('hidden');
+        productividadFeedback.textContent = `Puntuación: ${productividadScore}.`;
+        productividadFeedback.classList.remove('success', 'error', 'info');
+        
+        if (currentProductividadIndex >= productividadScenariosShuffled.length) {
+            productividadScenario.textContent = `¡JUEGO TERMINADO! Puntuación final: ${productividadScore} de ${productividadScenariosShuffled.length}.`;
+            productividadPrompt.textContent = "🏆 Resumen de Desafío";
+            setFeedback(productividadFeedback, `🎉 ¡Maestro de la Productividad Digital! Puntuación Total: ${productividadScore}`, 'success');
+            productividadStartBtn.classList.remove('hidden');
+            return;
+        }
+
+        const scenario = productividadScenariosShuffled[currentProductividadIndex];
+        productividadPrompt.textContent = `Escenario ${currentProductividadIndex + 1}:`;
+        productividadScenario.textContent = scenario.scenario;
+
+        scenario.options.forEach(option => {
+            const btn = document.createElement('button');
+            btn.textContent = option;
+            btn.onclick = () => checkProductividadAnswer(btn, option, scenario.correct, scenario.reason);
+            productividadOptions.appendChild(btn);
+        });
+        setFeedback(productividadFeedback, `Puntuación actual: ${productividadScore}.`, 'info');
+    }
+
+    function checkProductividadAnswer(button, selectedOption, correctAnswer, reason) {
+        document.querySelectorAll('#productividad-options button').forEach(btn => {
+            btn.disabled = true;
+            if (btn.textContent === correctAnswer) {
+                btn.classList.add('correct-feedback');
+            } else if (btn.textContent === selectedOption) {
+                btn.classList.add('incorrect-feedback');
+            } else {
+                btn.classList.add('disabled-option');
+            }
+        });
+        productividadNextBtn.classList.remove('hidden');
+
+        if (selectedOption === correctAnswer) {
+            productividadScore++;
+            setFeedback(productividadFeedback, `${reason}`, 'success');
+        } else {
+            setFeedback(productividadFeedback, `❌ ¡Incorrecto! La respuesta correcta era '${correctAnswer}'. ${reason}`, 'error');
+        }
+        
+        currentProductividadIndex++;
+    }
+
+
+    // --- 2. MINI-JUEGO: KAHOOT SIMULADO (Corregido) ---
+
+    const KAHOOT_QUESTIONS = [
+        { q: "¿Qué app usas para crear una presentación visualmente atractiva con plantillas?", options: ["Google Docs", "Canva Edu", "Minecraft Edu", "Quizlet"], a: "Canva Edu" },
+        { q: "¿Qué función principal tiene Kahoot! en el aula?", options: ["Redactar documentos largos", "Diseñar gráficos vectoriales", "Crear juegos de preguntas interactivos", "Gestionar proyectos en equipo"], a: "Crear juegos de preguntas interactivos" },
+        { q: "¿Cuál de estas apps permite la colaboración en tiempo real en documentos de texto?", options: ["Microsoft Paint", "Google Docs", "Spotify", "Netflix"], a: "Google Docs" },
+        { q: "¿Qué app usarías para aprender un nuevo idioma con lecciones gamificadas?", options: ["Excel", "Duolingo", "PowerPoint", "Calculator"], a: "Duolingo" }
+    ];
+
+    let kahootQuestionsShuffled;
+    let currentKahootIndex = 0;
+    let kahootScore = 0;
+    let kahootTimerInterval;
+    let selectedKahootOption = null;
+
+    const kahootTimerDisplay = document.getElementById('kahoot-timer');
+    const kahootQuestionDisplay = document.getElementById('kahoot-question');
+    const kahootOptionsContainer = document.getElementById('kahoot-options-container');
+    const kahootSubmitBtn = document.getElementById('kahoot-submit-btn');
+    const minijuegoFeedback = document.getElementById('minijuego-feedback');
+    const minijuegoNextBtn = document.getElementById('minijuego-next-btn');
+    const minijuegoStartBtn = document.getElementById('minijuego-start-btn');
+
+    function initKahootGame() {
+        kahootQuestionsShuffled = KAHOOT_QUESTIONS.sort(() => Math.random() - 0.5);
+        currentKahootIndex = 0;
+        kahootScore = 0;
+        minijuegoStartBtn.classList.add('hidden');
+        minijuegoNextBtn.classList.add('hidden');
+        minijuegoFeedback.textContent = '';
+        loadNextKahootQuestion();
+    }
+
+    function startKahootTimer() {
+        let timeLeft = 15;
+        kahootTimerDisplay.textContent = `Tiempo: ${timeLeft}s`;
+        kahootTimerDisplay.style.color = VAR_COLOR_GOLD_LIGHT;
+        kahootTimerInterval = setInterval(() => {
+            timeLeft--;
+            kahootTimerDisplay.textContent = `Tiempo: ${timeLeft}s`;
+            if (timeLeft <= 5) {
+                kahootTimerDisplay.style.color = VAR_COLOR_RED;
+            }
+            if (timeLeft <= 0) {
+                clearInterval(kahootTimerInterval);
+                checkKahootAnswer(true); // Se evalúa como respuesta no enviada
+            }
+        }, 1000);
+    }
+
+    function loadNextKahootQuestion() {
+        clearInterval(kahootTimerInterval);
+        selectedKahootOption = null;
+        kahootSubmitBtn.classList.add('hidden');
+        minijuegoNextBtn.classList.add('hidden');
+        minijuegoFeedback.textContent = '';
+        kahootOptionsContainer.innerHTML = ''; 
+
+        if (currentKahootIndex >= kahootQuestionsShuffled.length) {
+            kahootQuestionDisplay.textContent = `¡MINI-JUEGO TERMINADO! Puntuación final: ${kahootScore} de ${kahootQuestionsShuffled.length} correctas.`;
+            kahootTimerDisplay.textContent = "🏆 Fin del juego";
+            setFeedback(minijuegoFeedback, `🎉 ¡Eres un campeón de Kahoot! Puntuación Total: ${kahootScore}`, 'success');
+            minijuegoStartBtn.classList.remove('hidden');
+            return;
+        }
+
+        const q = kahootQuestionsShuffled[currentKahootIndex];
+        kahootQuestionDisplay.textContent = q.q;
+
+        q.options.sort(() => Math.random() - 0.5).forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.classList.add('kahoot-option');
+            btn.setAttribute('data-option', index + 1);
+            btn.textContent = option;
+            btn.onclick = () => selectKahootOption(btn, option);
+            kahootOptionsContainer.appendChild(btn);
+        });
+
+        kahootSubmitBtn.classList.remove('hidden');
+        kahootSubmitBtn.textContent = 'RESPONDER';
+        kahootSubmitBtn.onclick = () => checkKahootAnswer(false);
+        startKahootTimer();
+    }
+
+    function selectKahootOption(button, optionText) {
+        document.querySelectorAll('.kahoot-option').forEach(btn => btn.classList.remove('selected'));
+        button.classList.add('selected');
+        selectedKahootOption = optionText;
+    }
+
+    function checkKahootAnswer(timedOut) {
+        clearInterval(kahootTimerInterval);
+        document.querySelectorAll('.kahoot-option').forEach(btn => btn.disabled = true);
+        kahootSubmitBtn.disabled = true;
+
+        const q = kahootQuestionsShuffled[currentKahootIndex];
+        const correctAnswer = q.a;
+
+        if (timedOut) {
+            setFeedback(minijuegoFeedback, `⏰ ¡Tiempo agotado! La respuesta correcta era: '${correctAnswer}'.`, 'error');
+        } else if (!selectedKahootOption) {
+            setFeedback(minijuegoFeedback, `❌ No seleccionaste ninguna opción. La respuesta correcta era: '${correctAnswer}'.`, 'error');
+        } else if (selectedKahootOption === correctAnswer) {
+            kahootScore++;
+            setFeedback(minijuegoFeedback, `✅ ¡Correcto! Puntuación: ${kahootScore}.`, 'success');
+        } else {
+            setFeedback(minijuegoFeedback, `❌ ¡Incorrecto! La respuesta correcta era: '${correctAnswer}'.`, 'error');
+        }
+
+        document.querySelectorAll('.kahoot-option').forEach(btn => {
+            if (btn.textContent === correctAnswer) {
+                btn.classList.add('correct-feedback');
+            } else if (btn.textContent === selectedKahootOption && selectedKahootOption !== correctAnswer) {
+                btn.classList.add('incorrect-feedback');
+            } else {
+                 btn.classList.add('disabled-option');
+            }
+        });
+
+        currentKahootIndex++;
+        minijuegoNextBtn.classList.remove('hidden');
+    }
+
+
+    // --- 3. BATALLA DE APPS (Corregido) ---
+
+    const APP_BATTLE_APPS = [
+        { desc: "Una plataforma para crear cuestionarios interactivos, encuestas y juegos de aprendizaje que puedes jugar en clase o a distancia.", name: "Kahoot!" },
+        { desc: "Una herramienta en línea que te permite crear diseños gráficos, presentaciones, pósters y mucho más, con una gran variedad de plantillas.", name: "Canva Edu" },
+        { desc: "Un procesador de texto colaborativo en la nube que permite a varias personas editar el mismo documento en tiempo real.", name: "Google Docs" },
+        { desc: "Una app para aprender idiomas de forma divertida y gratuita, con lecciones cortas y progresivas.", name: "Duolingo" },
+        { desc: "Una herramienta visual para organizar ideas, planificar proyectos y colaborar en la creación de mapas mentales.", name: "MindMeister" },
+        { desc: "Una plataforma educativa donde puedes crear y estudiar tarjetas de aprendizaje (flashcards), exámenes y diagramas.", name: "Quizlet" }
+    ];
+
+    let appBattleAppsShuffled;
+    let currentAppBattleIndex = 0;
+    let appBattleScore = 0;
+    let appBattleTimerInterval;
+    let selectedAppBattleOption = null;
+
+    const appBattleText = document.getElementById('app-battle-text');
+    const appBattleTimerDisplay = document.getElementById('app-battle-timer');
+    const appBattleOptionsContainer = document.getElementById('app-battle-options');
+    const batallaFeedback = document.getElementById('batalla-feedback');
+    const batallaNextBtn = document.getElementById('batalla-next-btn');
+    const batallaStartBtn = document.getElementById('batalla-start-btn');
+
+    function initAppBattleGame() {
+        appBattleAppsShuffled = APP_BATTLE_APPS.sort(() => Math.random() - 0.5);
+        currentAppBattleIndex = 0;
+        appBattleScore = 0;
+        batallaStartBtn.classList.add('hidden');
+        batallaNextBtn.classList.add('hidden');
+        batallaFeedback.textContent = '';
+        loadNextAppBattle();
+    }
+
+    function startAppBattleTimer() {
+        let timeLeft = 10; 
+        appBattleTimerDisplay.textContent = `Tiempo: ${timeLeft}s`;
+        appBattleTimerDisplay.style.color = VAR_COLOR_GOLD_LIGHT; 
+        
+        appBattleTimerInterval = setInterval(() => {
+            timeLeft--;
+            appBattleTimerDisplay.textContent = `Tiempo: ${timeLeft}s`;
+            if (timeLeft <= 5) { 
+                appBattleTimerDisplay.style.color = VAR_COLOR_RED;
+            }
+            if (timeLeft <= 0) {
+                clearInterval(appBattleTimerInterval);
+                checkAppBattleAnswer(null, true); // Tiempo agotado
+            }
+        }, 1000);
+    }
+
+    function loadNextAppBattle() {
+        clearInterval(appBattleTimerInterval);
+        selectedAppBattleOption = null;
+        appBattleOptionsContainer.innerHTML = '';
+        batallaNextBtn.classList.add('hidden');
+        batallaFeedback.textContent = '';
+
+        if (currentAppBattleIndex >= appBattleAppsShuffled.length) {
+            appBattleText.textContent = `¡BATALLA TERMINADA! Puntuación final: ${appBattleScore} de ${appBattleAppsShuffled.length} apps reconocidas.`;
+            appBattleTimerDisplay.textContent = "🏆 Fin de la Batalla";
+            setFeedback(batallaFeedback, `🎉 ¡Eres el Campeón de Apps! Puntuación Total: ${appBattleScore}`, 'success');
+            batallaStartBtn.classList.remove('hidden');
+            return;
+        }
+
+        const app = appBattleAppsShuffled[currentAppBattleIndex];
+        appBattleText.textContent = `¿Qué app es? "${app.desc}"`;
+
+        // Generar opciones
+        let options = [app.name];
+        const incorrectApps = APP_BATTLE_APPS.filter(a => a.name !== app.name)
+                                             .sort(() => Math.random() - 0.5)
+                                             .slice(0, 3)
+                                             .map(a => a.name);
+        options = options.concat(incorrectApps);
+        options.sort(() => Math.random() - 0.5); 
+
+        options.forEach(option => {
+            const btn = document.createElement('button');
+            btn.textContent = option;
+            btn.onclick = () => checkAppBattleAnswer(btn, false);
+            appBattleOptionsContainer.appendChild(btn);
+        });
+        
+        startAppBattleTimer();
+    }
+
+    function checkAppBattleAnswer(button, timedOut) {
+        clearInterval(appBattleTimerInterval);
+        document.querySelectorAll('#app-battle-options button').forEach(btn => btn.disabled = true);
+
+        const app = appBattleAppsShuffled[currentAppBattleIndex];
+        const correctAnswer = app.name;
+        const selectedAnswer = button ? button.textContent : null;
+
+        batallaNextBtn.classList.remove('hidden');
+
+        if (timedOut) {
+            setFeedback(batallaFeedback, `⏰ ¡Tiempo agotado! La app era: '${correctAnswer}'.`, 'error');
+        } else if (selectedAnswer === correctAnswer) {
+            appBattleScore++;
+            setFeedback(batallaFeedback, `✅ ¡Correcto! Es '${correctAnswer}'.`, 'success');
+        } else {
+            setFeedback(batallaFeedback, `❌ ¡Incorrecto! La app era: '${correctAnswer}'.`, 'error');
+        }
+        
+        // Resaltar la respuesta correcta
+        document.querySelectorAll('#app-battle-options button').forEach(btn => {
+            if (btn.textContent === correctAnswer) {
+                btn.classList.add('correct-feedback');
+            } else if (btn.textContent === selectedAnswer && selectedAnswer !== correctAnswer) {
+                btn.classList.add('incorrect-feedback');
+            } else {
+                btn.classList.add('disabled-option');
+            }
+        });
+
+        currentAppBattleIndex++;
+    }
+
+
+    // --- Inicialización ---
+    document.addEventListener('DOMContentLoaded', () => {
+        // Establecer el juego inicial
+        const initialGame = 'productividad';
+        
+        // Inicializar todos los juegos (para asegurar que las variables de score se establezcan)
+        initProductividadGame();
+        initKahootGame(); 
+        initAppBattleGame();
+
+        // Mostrar el juego inicial
+        document.getElementById(`${initialGame}-section`).classList.remove('hidden');
+        document.getElementById(`btn-${initialGame}`).classList.add('active'); 
+    });
+
+</script>
+
+</body>
+</html>
